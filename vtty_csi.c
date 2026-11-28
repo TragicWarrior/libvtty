@@ -116,6 +116,19 @@ vtty_interpret_csi(vtty_t *vtty)
             continue;
         }
 
+        /*
+            Private markers < = > sit in the parameter bytes, ahead of
+            the numbers.  Skip them the way '?' is skipped so the
+            parameter after the marker is the one the handler sees.
+            Stopping on '>' made CSI > 1 c look like CSI > c (Ps 0).
+            Only '?' and '!' set dec_sequence.
+        */
+        if(*p == '<' || *p == '=' || *p == '>')
+        {
+            p++;
+            continue;
+        }
+
         break;
     }
 
@@ -139,7 +152,8 @@ vtty_interpret_csi(vtty_t *vtty)
     if(intermediate != 0 && !(intermediate == '!' && verb == 'p'))
         goto csi_char_unknown;
 
-    // DA is the only function handled with a < = > marker
+    // DA is the only function handled with a < = > marker.  The marker
+    // is part of the function: CSI > c is not CSI c.
     if(marker != 0 && marker != '?' && verb != 'c')
         goto csi_char_unknown;
 
@@ -152,7 +166,7 @@ vtty_interpret_csi(vtty_t *vtty)
 
     // delegate handling depending on command character (verb)
     csi_DA:
-        interpret_osc_DA(vtty, csiparam, param_count);
+        interpret_osc_DA(vtty, csiparam, param_count, marker);
         return 0;
 
     csi_char_b:

@@ -1,3 +1,17 @@
+11.3.2
+
+Device attributes
+* [Bryan Christ] A secondary device-attributes query (ESC [ > c) is
+  answered with ESC [ > 0 ; 0 ; 0 c.  It was answered with the primary
+  reply, ESC [ ? 6 2 ; 0 ; 6 c.  tmux sends both at startup, accepts the
+  first, and delivers the remainder of the second to the shell, which
+  showed up as "62;0;6c" at the bash prompt.  A primary query (ESC [ c
+  or ESC [ 0 c) still gets the primary reply.  ESC [ > 1 c, ESC [ = c
+  and ESC [ ? ... c get no reply.  The LINUX flag still sends none.
+* [Bryan Christ] The reply no longer ends with a NUL byte.  The length
+  was sizeof, which counts the terminator, and that 0x00 is Ctrl-Space.
+* [Bryan Christ] test_da: headless checks of the above.
+
 11.3.1
 
 Packaging
